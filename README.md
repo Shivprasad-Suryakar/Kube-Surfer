@@ -64,45 +64,59 @@ As your distance and score increase, your cluster automatically promotes through
 * **Frontend:** HTML5, CSS3 (Glassmorphism UI)
 * **3D Graphics Engine:** Three.js (WebGL)
 * **Audio:** Web Audio API (Procedural sound synthesis)
-* **Deployment Ready:** Single-file static architecture (`index.html`) — easily hostable on **GitHub Pages**, **AWS S3 + CloudFront**, **Nginx**, or inside a **Kubernetes Pod**.
+* **Deployment Ready:** Static HTML application served by Nginx inside a Kubernetes Pod.
 
 ---
 
-## 🚀 How to Run Locally or Deploy on Kubernetes
+## 🚀 Deploy on Kubernetes
 
-### 1. Run Locally
+The Kubernetes configuration is stored in the separate [`kube-surfer.yaml`](kube-surfer.yaml) file. It creates:
 
-Simply open `index.html` in any modern web browser, or serve it via Python:
+* A **Deployment** with 2 replicas of the Kube Surfer application.
+* A **NodePort Service** that exposes the application on port `30080`.
+* Readiness and liveness probes for the Nginx web server.
+
+Build and provide the Docker image to your Kubernetes nodes:
 
 ```bash
-python3 -m http.server 8080
+docker build -t kube-surfer:latest .
 ```
 
-Open `http://localhost:8080` in your browser.
-
-### 2. Run with Docker
-
-The included `Dockerfile` serves the static `index.html` file with Nginx and allows non-root Nginx workers to read it.
-
-Build and run the container:
+If you use Minikube or Kind, load the image into the cluster before applying the manifest:
 
 ```bash
-docker build -t kube-surfer .
-docker rm -f kube-surfer 2>/dev/null || true
-docker run --name kube-surfer -d -p 8080:80 kube-surfer
+# Minikube
+minikube image load kube-surfer:latest
+
+# Kind
+kind load docker-image kube-surfer:latest
 ```
 
-Open `http://localhost:8080` in your browser.
+For an external Kubernetes cluster, push `kube-surfer:latest` to a container registry and update `image` in `kube-surfer.yaml` before deployment.
 
-Check the container logs or status:
+Deploy the application:
 
 ```bash
-docker logs kube-surfer
-docker ps
+kubectl apply -f kube-surfer.yaml
 ```
 
-Stop and remove the container:
+Check the deployment:
 
 ```bash
-docker rm -f kube-surfer
+kubectl get deployment
+kubectl get pods
+kubectl get service kube-surfer
+kubectl rollout status deployment/kube-surfer
+```
+
+Open the application using the cluster node IP:
+
+```text
+http://<NODE-IP>:30080
+```
+
+Remove the Kubernetes resources:
+
+```bash
+kubectl delete -f kube-surfer.yaml
 ```
