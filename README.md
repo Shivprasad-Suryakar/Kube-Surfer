@@ -1,5 +1,7 @@
 # ☸️ Kube Surfer — Kubernetes Deployment Endless Runner
 
+**GitHub Repository:** [https://github.com/Shivprasad-Suryakar/Kube-Surfer](https://github.com/Shivprasad-Suryakar/Kube-Surfer)
+
 **Kube Surfer** is a 3D Kubernetes-themed endless runner web game inspired by *Subway Surfers*, built with **Three.js** and the **Web Audio API**. Play as a **K8s DevOps Captain** racing across a high-speed server-rack highway, dodging real-world cluster failures, collecting running Pods, and scaling your deployment to production!
 
 ---
